@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plateformes : fichiers Urssaf depuis un tableur — Outils TPE</title>
-<meta name="description" content="Plateformes et places de marché : transformez un tableau CSV en fichiers XML d&#x27;identification et de déclaration pour l&#x27;Urssaf, avec contrôle avant dépôt.">
+<meta name="description" content="Plateformes et places de marché : transformez un tableau CSV en fichiers XML d&#x27;identification, de déclaration et de régularisation pour l&#x27;Urssaf, avec contrôle avant dépôt.">
 <link rel="canonical" href="https://businessiajc.github.io/outils-tpe/plateforme-urssaf.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 28 28' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='64' height='64' rx='7' fill='%230b5d56'/%3E%3Crect x='7' y='6' width='14' height='16' rx='2' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Crect x='9.5' y='8.5' width='9' height='3.5' rx='.8' fill='%23fff'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10.6' cy='15.4' r='1'/%3E%3Ccircle cx='14' cy='15.4' r='1'/%3E%3Ccircle cx='17.4' cy='15.4' r='1'/%3E%3Ccircle cx='10.6' cy='18.6' r='1'/%3E%3Ccircle cx='14' cy='18.6' r='1'/%3E%3Ccircle cx='17.4' cy='18.6' r='1'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="theme-color" content="#0b5d56">
@@ -12,10 +12,10 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Outils TPE">
 <meta property="og:title" content="Plateformes : fichiers Urssaf depuis un tableur">
-<meta property="og:description" content="Plateformes et places de marché : transformez un tableau CSV en fichiers XML d&#x27;identification et de déclaration pour l&#x27;Urssaf, avec contrôle avant dépôt.">
+<meta property="og:description" content="Plateformes et places de marché : transformez un tableau CSV en fichiers XML d&#x27;identification, de déclaration et de régularisation pour l&#x27;Urssaf, avec contrôle avant dépôt.">
 <meta property="og:url" content="https://businessiajc.github.io/outils-tpe/plateforme-urssaf.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Plateformes : préparer les fichiers Urssaf depuis un tableur","description":"Plateformes et places de marché : transformez un tableau CSV en fichiers XML d'identification et de déclaration pour l'Urssaf, avec contrôle avant dépôt.","inLanguage":"fr","dateModified":"2026-12-30","mainEntityOfPage":"https://businessiajc.github.io/outils-tpe/plateforme-urssaf.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Plateformes : préparer les fichiers Urssaf depuis un tableur","description":"Plateformes et places de marché : transformez un tableau CSV en fichiers XML d'identification, de déclaration et de régularisation pour l'Urssaf, avec contrôle avant dépôt.","inLanguage":"fr","dateModified":"2026-12-30","mainEntityOfPage":"https://businessiajc.github.io/outils-tpe/plateforme-urssaf.html"}</script>
 <style>
 /* Système de design commun — éditorial, sobre, lisible. Une seule couleur d'accent. */
 :root{
@@ -217,26 +217,43 @@ a.tag:hover{filter:brightness(.95);text-decoration:none}
 d.addEventListener('click',function(e){var b=e.target.closest('.dd>button');if(b){var p=b.parentNode,o=p.classList.contains('open');close();if(!o){p.classList.add('open');b.setAttribute('aria-expanded','true')}e.preventDefault();return}close(e)});
 d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</script></header>
 <main id="contenu" class="page"><div class="wrap"><div class="crumbs"><a href="index.html">Outils TPE</a> / Plateformes : préparer les fichiers Urssaf depuis un tableur</div><div class="layout"><article class="prose"><h1>Plateformes : préparer les fichiers Urssaf depuis un tableur</h1><p class="byline">Mis à jour le 30 décembre 2026 · 2 min de lecture · Texte rédigé avec une IA</p>
-<p>À partir du 1er janvier 2027, une plateforme qui encaisse pour des auto-entrepreneurs doit prélever leurs cotisations et échanger chaque mois deux fichiers XML avec l'Urssaf. Cette page les fabrique à partir d'un tableau Excel enregistré en CSV, et signale avant l'envoi ce que l'Urssaf rejetterait. Vos données restent dans votre navigateur : rien n'est envoyé.</p>
+<p>À partir du 1er janvier 2027, une plateforme qui encaisse pour des auto-entrepreneurs doit prélever leurs cotisations et échanger chaque mois deux fichiers XML avec l'Urssaf, plus un troisième pour corriger un mois passé. Cette page les fabrique à partir d'un tableau Excel enregistré en CSV, et signale avant l'envoi ce que l'Urssaf rejetterait. Vos données restent dans votre navigateur : rien n'est envoyé.</p>
 <p>Outil indépendant, sans lien avec l'Urssaf. Il n'a pas encore été essayé sur le portail : commencez par le bac à sable, réglage par défaut ci-dessous.</p>
 
 <h2 id="votre-plateforme">Votre plateforme</h2>
 <p><label for="pf">Identifiant de plateforme (7 chiffres, rubrique « Mon profil » du portail)</label><br><input id="pf" inputmode="numeric" maxlength="7" placeholder="4300025"></p>
 <p><label for="mois">Mois de prélèvement (AAAA-MM)</label><br><input id="mois" maxlength="7" placeholder="2027-02"></p>
-<p><label for="seq">Numéro de séquence (001 au premier envoi, puis +1 à chaque dépôt)</label><br><input id="seq" maxlength="3" value="001"></p>
+<p><label for="seq">Numéro de séquence (001 au premier dépôt du mois, puis +1 à chaque dépôt, régularisations comprises)</label><br><input id="seq" maxlength="3" value="001"></p>
 <p><label for="env">Environnement</label><br><select id="env"><option value="">Bac à sable (essai)</option><option value="1">Échanges réels</option></select></p>
 <p class="mut" id="dates" aria-live="polite"></p>
 
 <h2 id="1-identifier-vos-vendeurs">1. Identifier vos vendeurs</h2>
 <p>Un vendeur par ligne. Colonnes reconnues : SIRET (obligatoire), nom, prénom, date de naissance, lieu de naissance, email, téléphone, adresse, code postal, ville, pays, référence.</p>
+<p>L'Urssaf attend tous vos inscrits, chaque mois : sociétés comprises, comptes suspendus compris, même ceux qu'elle a écartés le mois d'avant. Deux exceptions : un compte ouvert depuis au moins 12 mois et sans aucune transaction depuis au moins 12 mois peut être omis ; une place de marché qui ne vend que des biens ne transmet que les vendeurs déclarés professionnels.</p>
 <p><label for="f1">Tableau des vendeurs (CSV)</label><br><input type="file" id="f1" accept=".csv,.txt,text/csv"> <button type="button" class="btn ghost" id="ex1">Essayer avec un exemple</button></p>
 <div class="res" aria-live="polite" id="r1"><p class="mut">Le résultat s'affiche ici.</p></div>
 
 <h2 id="2-declarer-les-montants-du-mois">2. Déclarer les montants du mois</h2>
-<p>Une ligne par versement, ou une ligne par vendeur et par activité. Colonnes : SIRET, nature (NA01 à NA10), CA, et au choix « prélevé » ou les taux renvoyés par l'Urssaf. Pour la TVA : « numéro TVA » et « hors TVA » (1 si le montant est hors taxe, 0 si vous ne savez pas). Les colonnes d'identité de l'étape 1 sont acceptées ici aussi.</p>
+<p>Une ligne par versement, ou une ligne par vendeur et par activité. Colonnes : SIRET, nature (NA01 à NA10), CA hors taxes avant votre commission, et au choix « prélevé » ou les taux renvoyés par l'Urssaf. Pour la TVA : « numéro TVA » et « hors TVA » (1 si le montant est hors taxe, 0 si vous ne savez pas). Les colonnes d'identité de l'étape 1 sont acceptées ici aussi.</p>
 <p><label for="f2">Fichier des utilisateurs à prélever renvoyé par l'Urssaf (.xml ou .xml.gz, facultatif si « prélevé » est rempli)</label><br><input type="file" id="f2" accept=".xml,.gz"></p>
 <p><label for="f3">Tableau des versements (CSV)</label><br><input type="file" id="f3" accept=".csv,.txt,text/csv"> <button type="button" class="btn ghost" id="ex2">Essayer avec un exemple</button></p>
 <div class="res" aria-live="polite" id="r2"><p class="mut">Le résultat s'affiche ici.</p></div>
+
+<h2 id="3-corriger-un-mois-deja-declare">3. Corriger un mois déjà déclaré</h2>
+<p>Vente annulée ou remboursée, vendeur oublié, mauvaise activité : une fois la déclaration du mois acceptée, la correction passe par un fichier de régularisation. Une ligne par vendeur, activité et mois. Colonnes : SIRET, nature, mois (AAAA-MM), et selon le cas « CA corrigé », « complément prélevé », ou les deux.</p>
+<table><thead><tr><th>Situation</th><th>CA corrigé</th><th>Complément prélevé</th></tr></thead><tbody>
+<tr><td>Vente annulée ou réduite</td><td>Nouveau total du mois (0 si tout est annulé)</td><td>Vide</td></tr>
+<tr><td>Vendeur ou activité oublié, cotisations bien prélevées</td><td>Total du mois</td><td>Montant prélevé</td></tr>
+<tr><td>Vendeur ou activité oublié, rien prélevé</td><td>Total du mois</td><td>Vide</td></tr>
+<tr><td>CA exact, prélèvement déclaré trop bas</td><td>Vide</td><td>La différence</td></tr>
+<tr><td>CA et prélèvement déclarés trop bas</td><td>Total du mois</td><td>La différence</td></tr>
+<tr><td>Mauvaise activité</td><td>Deux lignes : total restant sur l'ancienne activité, total juste sur la bonne</td><td>Vide</td></tr>
+</tbody></table>
+<p>Le trop-prélevé est remboursé au vendeur par l'Urssaf, si celui-ci n'a pas d'autre dette envers elle. Une vente annulée avant votre déclaration n'a pas besoin de régularisation : retirez-la simplement du tableau de l'étape 2.</p>
+<p>Il n'existe pas de bac à sable pour ce fichier : l'Urssaf y refuse les régularisations. Relisez-le avant le dépôt.</p>
+<p><label for="moisr">Mois de création du fichier (AAAA-MM)</label><br><input id="moisr" maxlength="7" placeholder="2027-03"></p>
+<p><label for="f4">Tableau des corrections (CSV)</label><br><input type="file" id="f4" accept=".csv,.txt,text/csv"> <button type="button" class="btn ghost" id="ex3">Essayer avec un exemple</button></p>
+<div class="res" aria-live="polite" id="r3"><p class="mut">Le résultat s'affiche ici.</p></div>
 
 <h2 id="les-pieges-releves-dans-le-cahier-des-charges">Les pièges relevés dans le cahier des charges</h2>
 <ul>
@@ -244,6 +261,10 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
 <li>Un vendeur qui a deux SIRET se déclare une seule fois, sous son SIREN. Sinon la seconde ligne est rejetée comme doublon.</li>
 <li>Un taux à 0,000 % n'est pas une erreur : le chiffre d'affaires se déclare quand même, avec 0 € prélevé.</li>
 <li>Un vendeur inscrit après l'envoi du fichier d'identification n'est pas prélevé le mois suivant. Il déclare lui-même ce mois-là.</li>
+<li>Le chiffre d'affaires est celui du vendeur avant votre commission. Pour 100 € payés par le client et 10 € de commission prise au vendeur, on déclare 100 €, pas 90 €.</li>
+<li>Le mois et le taux sont ceux du jour où vous payez le vendeur, pas ceux de la vente. Une vente du 28 avril payée en mai se déclare avec mai.</li>
+<li>Cotisations oubliées et vendeur déjà payé : ne les reprenez pas après coup. Déclarez le chiffre d'affaires, l'Urssaf les réclame au vendeur.</li>
+<li>Les paiements en espèces et en titres-restaurant sont hors du dispositif.</li>
 <li>Le virement doit être égal au total prélevé du fichier, sinon la déclaration n'est pas validée.</li>
 </ul>
 
@@ -251,9 +272,9 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
 <table><thead><tr><th>Code</th><th>Activité</th></tr></thead><tbody id="nat"></tbody></table>
 
 <h2 id="ce-que-l-outil-ne-fait-pas">Ce que l'outil ne fait pas</h2>
-<p>Il ne dépose rien sur le portail, ne gère pas les fichiers de régularisation (DPRE) ni les remboursements, et ne dit pas si votre plateforme est concernée. Pour ces points, la page <a href="https://www.urssaf.fr/accueil/tiers-declarant/plateforme-numerique.html">Plateforme numérique de l'Urssaf</a> et ses fiches pratiques font foi. Une question ou un rejet incompris : <a href="mailto:businessia.jc@gmail.com?subject=Fichiers%20Urssaf%20plateforme">businessia.jc@gmail.com</a>, sans joindre de données de vendeurs.</p>
+<p>Il ne dépose rien sur le portail, ne calcule pas le nouveau total d'un mois après une annulation, et ne dit pas si votre plateforme est concernée. Pour ces points, la page <a href="https://www.urssaf.fr/accueil/tiers-declarant/plateforme-numerique.html">Plateforme numérique de l'Urssaf</a> et ses fiches pratiques font foi. Une question ou un rejet incompris : <a href="mailto:businessia.jc@gmail.com?subject=Fichiers%20Urssaf%20plateforme">businessia.jc@gmail.com</a>, sans joindre de données de vendeurs.</p>
 
-<p class="mut">Sources lues le 30 décembre 2026 : contrats d'interface « Identification » et « Déclaration » (V2026-3) et leurs annexes XSD, <a href="https://www.urssaf.fr/accueil/tiers-declarant/plateforme-numerique.html">Urssaf</a> ; <a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055298054">décret n° 2026-1213 du 18 décembre 2026</a>, Légifrance ; règle d'arrondi, <a href="https://www.autoentrepreneur.urssaf.fr/portail/accueil/une-question/questions-frequentes.html">questions fréquentes de l'Urssaf</a>. Outil indicatif.</p></article><aside class="aside"><div class="card"><h4>Dans cette page</h4><ul class="toc"><li><a href="#votre-plateforme">Votre plateforme</a></li><li><a href="#1-identifier-vos-vendeurs">1. Identifier vos vendeurs</a></li><li><a href="#2-declarer-les-montants-du-mois">2. Déclarer les montants du mois</a></li><li><a href="#les-pieges-releves-dans-le-cahier-des-charges">Les pièges relevés dans le cahier des charges</a></li><li><a href="#codes-des-natures-d-activite">Codes des natures d&#x27;activité</a></li><li><a href="#ce-que-l-outil-ne-fait-pas">Ce que l&#x27;outil ne fait pas</a></li></ul></div><div class="card related"><h4>À lire aussi</h4><a href="taux-horaire.html">Taux horaire</a><a href="relance-facture.html">Relance et pénalités</a><a href="cout-reunion.html">Coût d&#x27;une réunion</a><a href="mentions-facture.html">Mentions de facture</a><a href="prix-marge.html">Prix et marge</a><a href="devis-batiment.html">Devis du bâtiment</a><a href="plafonds.html">Plafonds et TVA</a><a href="cookies-audience.html">Cookies et statistiques</a><a href="mentions-site.html">Mentions du site</a><a href="facture-electronique.html">Facture électronique</a><a href="plateformes-agreees.html">Plateformes agréées</a><a href="registre-rgpd.html">Registre RGPD</a><a href="cgv.html">CGV</a><a href="calendrier-declarations.html">Déclarations Urssaf</a><a href="cfe.html">CFE</a><a href="versement-liberatoire.html">Versement libératoire</a><a href="livre-recettes.html">Livre des recettes</a><a href="frais-kilometriques.html">Frais kilométriques</a><a href="devis-video.html">Devis vidéo</a><a href="net-micro.html">Ce qu&#x27;il reste</a><a href="classeur-micro.html">Classeur Excel</a><a href="automatiser.html">Quoi automatiser</a><a href="test-chatbot.html">Tester son chatbot</a><a href="test-accessibilite.html">Tester l&#x27;accessibilité</a><a href="verifier-rappels.html">Rappels de produits</a><a href="codes-ape-2027.html">Codes APE 2027</a><a href="index.html">← Retour à l’accueil</a></div></aside></div></div></main>
+<p class="mut">Sources lues le 30 décembre 2026 : contrats d'interface « Identification » et « Déclaration » (V2026-3) et leurs annexes XSD, fiches pratiques 05 « Utilisateurs à prélever », 06 « Prélèvement » et 08 « Régularisation », <a href="https://www.urssaf.fr/accueil/tiers-declarant/plateforme-numerique.html">Urssaf</a> ; <a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055298054">décret n° 2026-1213 du 18 décembre 2026</a>, Légifrance ; règle d'arrondi, <a href="https://www.autoentrepreneur.urssaf.fr/portail/accueil/une-question/questions-frequentes.html">questions fréquentes de l'Urssaf</a>. Outil indicatif.</p></article><aside class="aside"><div class="card"><h4>Dans cette page</h4><ul class="toc"><li><a href="#votre-plateforme">Votre plateforme</a></li><li><a href="#1-identifier-vos-vendeurs">1. Identifier vos vendeurs</a></li><li><a href="#2-declarer-les-montants-du-mois">2. Déclarer les montants du mois</a></li><li><a href="#3-corriger-un-mois-deja-declare">3. Corriger un mois déjà déclaré</a></li><li><a href="#les-pieges-releves-dans-le-cahier-des-charges">Les pièges relevés dans le cahier des charges</a></li><li><a href="#codes-des-natures-d-activite">Codes des natures d&#x27;activité</a></li><li><a href="#ce-que-l-outil-ne-fait-pas">Ce que l&#x27;outil ne fait pas</a></li></ul></div><div class="card related"><h4>À lire aussi</h4><a href="taux-horaire.html">Taux horaire</a><a href="relance-facture.html">Relance et pénalités</a><a href="cout-reunion.html">Coût d&#x27;une réunion</a><a href="mentions-facture.html">Mentions de facture</a><a href="prix-marge.html">Prix et marge</a><a href="devis-batiment.html">Devis du bâtiment</a><a href="plafonds.html">Plafonds et TVA</a><a href="cookies-audience.html">Cookies et statistiques</a><a href="mentions-site.html">Mentions du site</a><a href="facture-electronique.html">Facture électronique</a><a href="plateformes-agreees.html">Plateformes agréées</a><a href="registre-rgpd.html">Registre RGPD</a><a href="cgv.html">CGV</a><a href="calendrier-declarations.html">Déclarations Urssaf</a><a href="cfe.html">CFE</a><a href="versement-liberatoire.html">Versement libératoire</a><a href="livre-recettes.html">Livre des recettes</a><a href="frais-kilometriques.html">Frais kilométriques</a><a href="devis-video.html">Devis vidéo</a><a href="net-micro.html">Ce qu&#x27;il reste</a><a href="classeur-micro.html">Classeur Excel</a><a href="automatiser.html">Quoi automatiser</a><a href="test-chatbot.html">Tester son chatbot</a><a href="test-accessibilite.html">Tester l&#x27;accessibilité</a><a href="verifier-rappels.html">Rappels de produits</a><a href="codes-ape-2027.html">Codes APE 2027</a><a href="index.html">← Retour à l’accueil</a></div></aside></div></div></main>
 <footer class="foot"><div class="wrap"><div class="g">
 <div><h4>Outils TPE</h4><p>Calculateurs et modèles gratuits en français pour les dirigeants de très petites entreprises, artisans et indépendants.</p></div>
 <div><h4>Pages</h4><ul><li><a href="index.html">Accueil</a></li><li><a href="taux-horaire.html">Taux horaire</a></li><li><a href="relance-facture.html">Relance et pénalités</a></li><li><a href="cout-reunion.html">Coût d&#x27;une réunion</a></li><li><a href="mentions-facture.html">Mentions de facture</a></li><li><a href="prix-marge.html">Prix et marge</a></li><li><a href="devis-batiment.html">Devis du bâtiment</a></li><li><a href="plafonds.html">Plafonds et TVA</a></li><li><a href="cookies-audience.html">Cookies et statistiques</a></li><li><a href="mentions-site.html">Mentions du site</a></li><li><a href="facture-electronique.html">Facture électronique</a></li><li><a href="plateformes-agreees.html">Plateformes agréées</a></li><li><a href="registre-rgpd.html">Registre RGPD</a></li><li><a href="cgv.html">CGV</a></li><li><a href="calendrier-declarations.html">Déclarations Urssaf</a></li><li><a href="cfe.html">CFE</a></li><li><a href="versement-liberatoire.html">Versement libératoire</a></li><li><a href="livre-recettes.html">Livre des recettes</a></li><li><a href="frais-kilometriques.html">Frais kilométriques</a></li><li><a href="devis-video.html">Devis vidéo</a></li><li><a href="net-micro.html">Ce qu&#x27;il reste</a></li><li><a href="classeur-micro.html">Classeur Excel</a></li><li><a href="automatiser.html">Quoi automatiser</a></li><li><a href="test-chatbot.html">Tester son chatbot</a></li><li><a href="test-accessibilite.html">Tester l&#x27;accessibilité</a></li><li><a href="verifier-rappels.html">Rappels de produits</a></li><li><a href="codes-ape-2027.html">Codes APE 2027</a></li><li><a href="plateforme-urssaf.html">Plateformes : fichiers Urssaf</a></li></ul></div>
@@ -264,12 +285,13 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
 <script src="plateforme-urssaf.js"></script>
 <script>
 (function () {
-  var $ = function (i) { return document.getElementById(i); }, P = window.PFU, retour = null, lignes1 = null, lignes2 = null, tour = { r1: 0, r2: 0 };
+  var $ = function (i) { return document.getElementById(i); }, P = window.PFU, retour = null, lignes1 = null, lignes2 = null, corr = null, tour = { r1: 0, r2: 0, r3: 0 };
   var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var fr = function (s) { return s.replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); };
   var jour = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
   $("nat").innerHTML = Object.keys(P.NATURES).map(function (k) { return "<tr><td>" + k + "</td><td>" + e(P.NATURES[k]) + "</td></tr>"; }).join("");
   var n = new Date(); n.setMonth(n.getMonth() + 1, 1); $("mois").value = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
+  n = new Date(); $("moisr").value = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
   function tete() { return { plateforme: $("pf").value.trim(), periode: $("mois").value.trim(), sequence: $("seq").value.trim(), reel: !!$("env").value }; }
   function dates() {
     try { var d = P.echeances($("mois").value.trim()); $("dates").textContent = "Pour ce mois : identification au plus tard le " + jour(d.identification) + ", déclaration et virement au plus tard le " + jour(d.declaration) + "."; }
@@ -284,9 +306,9 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
     });
   }
   function tableau(texte, besoin) {
-    var o = P.objets(P.lireCSV(texte)), noms = { siret: "SIRET", nature: "nature", ca: "CA" };
+    var o = P.objets(P.lireCSV(texte)), noms = { siret: "SIRET", nature: "nature", ca: "CA", mois: "mois" };
     besoin.forEach(function (k) { if (o.colonnes[k] === undefined) throw new Error("Colonne « " + noms[k] + " » introuvable dans la première ligne du tableau."); });
-    return o.lignes;
+    return o;
   }
   function erreur(z, x) { tour[z]++; $(z).innerHTML = '<p role="alert"><strong>Impossible de produire le fichier.</strong> ' + e(x.message) + "</p>"; }
   function montrer(z, r, resume, bloquant) {
@@ -318,9 +340,21 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
       montrer("r2", r, "<p><strong>" + r.declarations + " déclaration(s)</strong> pour " + r.utilisateurs + " vendeur(s). Chiffre d'affaires : " + fr(r.totalCA) + " €.<br><strong>Montant à virer à l'Urssaf : " + fr(r.total) + " €</strong></p>", trous);
     } catch (x) { erreur("r2", x); }
   }
+  function calc3() {
+    if (!corr) return;
+    try {
+      var t = tete(); t.periode = $("moisr").value.trim();
+      var r = P.regularisation(corr, t);
+      montrer("r3", r, "<p><strong>" + r.regularisations + " régularisation(s)</strong>, à déposer sur la page Régularisation du portail.<br><strong>" + (r.total === "0.00" ? "Aucun virement à faire" : "Complément à virer après le dépôt : " + fr(r.total) + " €") + "</strong></p>");
+    } catch (x) { erreur("r3", x); }
+  }
+  ["pf", "seq", "moisr"].forEach(function (i) { $(i).addEventListener("input", calc3); });
+  $("f4").addEventListener("change", function () { var f = this.files[0]; corr = null; if (f) lire(f).then(function (t) { corr = tableau(t, ["siret", "nature", "mois"]); calc3(); }).catch(function (x) { erreur("r3", x); }); });
+  $("ex3").addEventListener("click", function () { if (!$("pf").value) $("pf").value = "4300025"; $("f4").value = ""; $("moisr").value = "2027-03";
+    corr = tableau("SIRET;Nature;Mois;CA corrigé;Complément prélevé\n999999998;NA07;2027-01;0;\n000000000;NA02;2027-01;100,00;21,20\n000000000;NA06;2027-02;-25,00;\n", ["siret", "nature", "mois"]); calc3(); });
   ["pf", "mois", "seq", "env"].forEach(function (i) { $(i).addEventListener("input", function () { dates(); calc1(); calc2(); }); });
-  $("f1").addEventListener("change", function () { var f = this.files[0]; lignes1 = null; if (f) lire(f).then(function (t) { lignes1 = tableau(t, ["siret"]); calc1(); }).catch(function (x) { erreur("r1", x); }); });
-  $("f3").addEventListener("change", function () { var f = this.files[0]; lignes2 = null; if (f) lire(f).then(function (t) { lignes2 = tableau(t, ["siret", "nature", "ca"]); calc2(); }).catch(function (x) { erreur("r2", x); }); });
+  $("f1").addEventListener("change", function () { var f = this.files[0]; lignes1 = null; if (f) lire(f).then(function (t) { lignes1 = tableau(t, ["siret"]).lignes; calc1(); }).catch(function (x) { erreur("r1", x); }); });
+  $("f3").addEventListener("change", function () { var f = this.files[0]; lignes2 = null; if (f) lire(f).then(function (t) { lignes2 = tableau(t, ["siret", "nature", "ca"]).lignes; calc2(); }).catch(function (x) { erreur("r2", x); }); });
   $("f2").addEventListener("change", function () {
     var f = this.files[0]; retour = null; if (!f) return calc2();
     lire(f).then(function (t) { retour = P.lireTaux(t); if (lignes2) calc2(); else { tour.r2++; $("r2").innerHTML = "<p>Taux lus pour " + retour.liste.length + " vendeur(s), mois " + e(retour.periode) + ". Ajoutez le tableau des versements.</p>"; } })
@@ -328,9 +362,9 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
   });
   function exemple() { if (!$("pf").value) $("pf").value = "4300025"; $("env").value = ""; }
   $("ex1").addEventListener("click", function () { exemple(); $("f1").value = "";
-    lignes1 = tableau("SIRET;Nom;Prénom;Date de naissance;Email;Code postal;Ville\n999999998;Exemple;Zoé;05/03/1990;zoe@exemple.fr;69001;Lyon\n000000000;Studio 54 & Cie;;;contact@exemple.fr;75001;Paris\n123456789;Erreur;Jean;;;;\n", ["siret"]); calc1(); });
+    lignes1 = tableau("SIRET;Nom;Prénom;Date de naissance;Email;Code postal;Ville\n999999998;Exemple;Zoé;05/03/1990;zoe@exemple.fr;69001;Lyon\n000000000;Studio 54 & Cie;;;contact@exemple.fr;75001;Paris\n123456789;Erreur;Jean;;;;\n", ["siret"]).lignes; calc1(); });
   $("ex2").addEventListener("click", function () { exemple(); $("f3").value = ""; $("f2").value = ""; retour = null;
-    lignes2 = tableau("SIRET;Nature;CA;Prélevé\n999999998;NA07;1 200,00;254,40\n999999998;NA07;300,00;63,60\n000000000;NA02;850,50;180,31\n", ["siret", "nature", "ca"]); calc2(); });
+    lignes2 = tableau("SIRET;Nature;CA;Prélevé\n999999998;NA07;1 200,00;254,40\n999999998;NA07;300,00;63,60\n000000000;NA02;850,50;180,31\n", ["siret", "nature", "ca"]).lignes; calc2(); });
   dates();
 })();
 </script><script>

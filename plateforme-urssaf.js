@@ -1,5 +1,6 @@
-/* Fichiers mensuels « Plateforme numérique » de l'Urssaf : identification (DPID) et déclaration principale (DPDE).
-   Écrit d'après les contrats d'interface publiés par l'Urssaf (Identification V2026-3, Déclaration V2026-3) et leurs annexes XSD.
+/* Fichiers mensuels « Plateforme numérique » de l'Urssaf : identification (DPID), déclaration principale (DPDE) et régularisation (DPRE).
+   Écrit d'après les contrats d'interface publiés par l'Urssaf (Identification V2026-3, Déclaration V2026-3) et leurs annexes XSD,
+   et la fiche pratique 08 pour la régularisation.
    Tout se passe dans le navigateur : aucune donnée n'est envoyée. Sans dépendance. Fonctionne aussi sous Node (tests). */
 (function (root) {
   "use strict";
@@ -51,6 +52,9 @@
     ca: ["ca", "chiffredaffaires", "chiffreaffaires", "turnover", "montant", "montantca"],
     preleve: ["preleve", "montantpreleve", "contributionamount", "cotisation", "cotisations"],
     tva: ["numerotva", "ntva", "tva", "tvaintracommunautaire", "vatidentificationnumber"],
+    mois: ["mois", "moisdeprelevement", "moisprelevement", "moisconcerne", "periode", "reportingperiod"],
+    cacorrige: ["cacorrige", "chiffredaffairescorrige", "nouveauca", "carectifie", "chiffredaffairesrectifie"],
+    complement: ["complementpreleve", "complementdeprelevement", "complementprelevement", "complementdecotisations", "complementcotisations"],
     horstva: ["horstva", "indicateurtva", "tvadeduite", "vatdeductedfromsalesindicator"]
   };
   function cle(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
@@ -220,7 +224,7 @@
       if (!NATURES[code]) return refus("PNDE_SD001", "nature d'activité inconnue : « " + (o.nature || "") + " » (attendu NA01 à NA10)");
       var ca = centimes(o.ca);
       if (ca === null) return refus("MONTANT", "chiffre d'affaires illisible : « " + (o.ca || "") + " »");
-      if (ca < 0n) return refus("MONTANT", "montant négatif (" + euros(ca) + " €) : remboursement à traiter selon la fiche 08 de l'Urssaf, l'outil ne le compense pas");
+      if (ca < 0n) return refus("MONTANT", "montant négatif (" + euros(ca) + " €) : si la vente annulée n'a pas encore été déclarée, retirez-la du tableau ; si elle l'a été, passez par la régularisation (étape 3)");
       if (ca === 0n) return refus("CA", "chiffre d'affaires nul, non déclaré (l'Urssaf n'attend que les montants positifs)");
       var tx = ((taux || {})[siren] || {})[code], pre;
       if (o.preleve) {
@@ -262,6 +266,72 @@
       utilisateurs: Object.keys(decl.reduce(function (a, e) { a[e.siren] = 1; return a; }, {})).length, total: euros(total), totalCA: euros(totalCA) };
   }
 
+  /* ---------- 4. régularisation (DPRE) ----------
+     Même racine DPDE_UCN que la déclaration (annexe 4). t.periode = mois de création du fichier ; le mois corrigé est sur chaque ligne.
+     Le CA remplace l'ancien total du mois, le prélèvement est un complément. Aucun montant négatif n'est admis par le schéma. */
+  var MOISFR = ["jan", "fev", "mar", "avr", "mai", "juin", "juil", "aou", "sep", "oct", "nov", "dec"];
+  function lireMois(s) {
+    var m, r; s = plat(s);
+    if ((m = s.match(/^(\d{4})[-\/](\d{1,2})$/))) r = m[1] + "-" + m[2].padStart(2, "0");
+    else if ((m = s.match(/^(?:0?1\/)?(\d{1,2})[-\/](\d{4})$/))) r = m[2] + "-" + m[1].padStart(2, "0");
+    else if ((m = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/^([a-z]{3,9})\.?[- ](\d{2}|\d{4})$/))) { // « janv-27 », écrit par le tableur
+      var i = MOISFR.findIndex(function (x) { return m[1].indexOf(x) === 0; });
+      r = i < 0 ? "" : (m[2].length === 2 ? "20" : "") + m[2] + "-" + String(i + 1).padStart(2, "0");
+    }
+    return PERIODE.test(r || "") ? r : "";
+  }
+  function regularisation(tableau, t) {
+    verifierTete(t);
+    var c = tableau.colonnes, sig = [], vus = {}, decl = [], total = 0n;
+    if (c.cacorrige === undefined && c.complement === undefined) throw new Error("Il faut une colonne « CA corrigé » ou une colonne « complément prélevé ». Une colonne « CA » seule ne dit pas si le montant est l'ancien ou le nouveau.");
+    var prets = tableau.lignes.map(function (o) {
+      var k = controleIN(o.siret), x = { o: o, k: k, code: plat(o.nature).toUpperCase(), mois: lireMois(o.mois) };
+      if (!k.err) { x.cl = k.val.slice(0, 9) + "|" + x.code + "|" + x.mois; vus[x.cl] = (vus[x.cl] || []).concat(o.ligne); }
+      return x;
+    });
+    prets.forEach(function (x) {
+      var o = x.o, refus = function (co, m) { sig.push({ ligne: o.ligne, code: co, texte: m, bloque: true }); };
+      var info = function (co, m) { sig.push({ ligne: o.ligne, code: /^RT/.test(co) ? "PNRE_" + co : co, texte: m, bloque: false }); };
+      if (x.k.err) return refus(x.k.err[0], x.k.err[1]);
+      if (!NATURES[x.code]) return refus("PNRE_SD001", "nature d'activité inconnue : « " + (o.nature || "") + " » (attendu NA01 à NA10)");
+      if (!x.mois) return refus("MOIS", "mois corrigé illisible : « " + (o.mois || "") + " » (attendu AAAA-MM)");
+      if (x.mois >= t.periode) return refus("PNRE_RF02", "le mois corrigé (" + x.mois + ") doit précéder le mois de création du fichier (" + t.periode + ")");
+      if (x.mois < "2026-10") return refus("PNRE_RF02", "le dispositif n'existait pas en " + x.mois);
+      if (vus[x.cl].length > 1) return refus("PNRE_SU004", "même vendeur, même activité et même mois aux lignes " + vus[x.cl].join(", ") + " : mettez une seule ligne avec le nouveau total du mois");
+      if (/^-?\d+([.,]\d{1,2})?$/.test(o.adresse2 || "")) return refus("COLONNE", "la colonne « complément » est lue comme un complément d'adresse : renommez-la « complément prélevé »");
+      var ca = null, co = null;
+      if (o.cacorrige) {
+        ca = centimes(o.cacorrige);
+        if (ca === null) return refus("MONTANT", "CA corrigé illisible : « " + o.cacorrige + " »");
+        if (ca < 0n) return refus("MONTANT", "CA corrigé négatif : indiquez le nouveau total du mois, pas la différence (0 si tout est annulé)");
+      }
+      if (o.complement) {
+        co = centimes(o.complement);
+        if (co === null) return refus("MONTANT", "complément prélevé illisible : « " + o.complement + " »");
+        if (co < 0n) return refus("MONTANT", "complément négatif : laissez vide, c'est l'Urssaf qui rembourse le trop-prélevé au vendeur");
+        if (co === 0n) co = null; // sans complément, le champ ne doit pas être transmis
+      }
+      if (ca === null && co === null) return refus("PNRE_SD010", "ni CA corrigé, ni complément prélevé");
+      if (ca !== null && co !== null && co > ca) return refus("PNRE_SD002", "complément prélevé supérieur au chiffre d'affaires");
+      var tva = plat(o.tva).replace(/[\s.]/g, "").toUpperCase(), ind = cle(o.horstva || "");
+      ind = /^(1|oui|vrai|true|o|yes)$/.test(ind) ? "1" : /^(0|non|faux|false|n|no)$/.test(ind) ? "0" : ind ? "?" : "";
+      if (ind === "?") return refus("PNRE_SD007", "indicateur TVA illisible : « " + o.horstva + " » (attendu 0 ou 1)");
+      if (tva && !ind) return refus("PNRE_SD007", "numéro de TVA sans indicateur « hors TVA » (0 ou 1)");
+      if (ind && !tva) return refus("PNRE_SD006", "indicateur « hors TVA » sans numéro de TVA");
+      if (x.k.note) info("INFO", x.k.note);
+      var id = identite(o, info); id.IN = x.k.val; total += co || 0n;
+      decl.push({ id: id, code: x.code, mois: x.mois, ca: ca, co: co, tva: tva, ind: ind });
+    });
+    if (!decl.length) throw new Error("Aucune régularisation exploitable dans ce tableau. " + sig.filter(function (x) { return x.bloque; }).slice(0, 1).map(function (x) { return "Première cause, ligne " + x.ligne + " : " + x.texte; }).join(""));
+    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<DPDE_UCN xmlns="urn:UCN:ties:dpde" version="1.0">\n<MessageSpec>' +
+      bal("MessageType", "DPRE") + bal("PlatformId", t.plateforme) + bal("RefDate", t.periode) + bal("SequenceNumber", t.sequence) + bal("MessageRefId", reference(t.ref)) + "</MessageSpec>\n<DPDEBody>\n" +
+      decl.map(function (e) {
+        return "<EntityUserDeclaration>" + xmlIdentite(e.id) + "<Activity>" + bal("ReportingPeriod", e.mois) + bal("Code", e.code) + (e.ca === null ? "" : bal("Turnover", euros(e.ca))) + (e.co === null ? "" : bal("ContributionAmount", euros(e.co))) +
+          bal("VATIdentificationNumber", e.tva) + bal("VATDeductedFromSalesIndicator", e.ind) + "</Activity></EntityUserDeclaration>\n";
+      }).join("") + "</DPDEBody>\n</DPDE_UCN>\n";
+    return { nom: "DPRE_" + t.plateforme + "_" + t.periode + "_" + t.sequence + ".xml", xml: xml, signalements: sig, regularisations: decl.length, total: euros(total) };
+  }
+
   /* ---------- dates limites ---------- */
   function paques(a) {
     var g = a % 19, c = a / 100 | 0, h = (c - (c / 4 | 0) - ((8 * c + 13) / 25 | 0) + 19 * g + 15) % 30, i = h - (h / 28 | 0) * (1 - (29 / (h + 1) | 0) * ((21 - g) / 11 | 0));
@@ -295,6 +365,6 @@
   }
 
   var api = { NATURES: NATURES, lireCSV: lireCSV, objets: objets, luhn: luhn, controleIN: controleIN, alpha: alpha, dateISO: dateISO, telephone: telephone, identification: identification,
-    lireTaux: lireTaux, verifierRetour: verifierRetour, centimes: centimes, euros: euros, cotisation: cotisation, declaration: declaration, echeances: echeances, gzip: gzip };
+    lireTaux: lireTaux, verifierRetour: verifierRetour, centimes: centimes, euros: euros, cotisation: cotisation, declaration: declaration, lireMois: lireMois, regularisation: regularisation, echeances: echeances, gzip: gzip };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PFU = api;
 })(this);
