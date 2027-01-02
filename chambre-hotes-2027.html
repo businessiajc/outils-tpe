@@ -224,7 +224,7 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
 <input id="ca" type="number" min="0" step="1" value="30000" inputmode="decimal">
 <label for="tmi">Votre tranche d'impôt</label>
 <select id="tmi"><option value="0">0 %</option><option value="11" selected>11 %</option><option value="30">30 %</option><option value="41">41 %</option><option value="45">45 %</option></select>
-<label for="ch">Vos charges réelles de l'année, amortissements compris (€, facultatif)</label>
+<label for="ch">Vos charges réelles de l'année (€, facultatif)</label>
 <input id="ch" type="number" min="0" step="1" inputmode="decimal">
 <div class="res" aria-live="polite">
 <p>Revenu imposable avec l'ancienne règle (50 %) : <strong id="r1">–</strong></p>
@@ -233,7 +233,7 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();</scr
 <p class="mut" id="r4"></p>
 <p class="mut" id="r5"></p>
 </div>
-<p>Le calcul suppose que tout ce revenu tombe dans la même tranche. Les cotisations et prélèvements sociaux ne sont pas comptés.</p>
+<p>Le calcul suppose que tout ce revenu tombe dans la même tranche. Les cotisations et prélèvements sociaux ne sont pas comptés. Si vous ajoutez des amortissements à vos charges, faites valider le montant : des articles de presse annoncent de nouvelles limites pour les locations meublées dans la même loi, et nous n'avons pas encore pu vérifier ce point dans le texte officiel.</p>
 
 <h2 id="les-regles-annee-par-annee">Les règles année par année</h2>
 <table><thead><tr><th>Recettes de</th><th>Plafond du micro-BIC</th><th>Abattement</th></tr></thead><tbody>
